@@ -1,4 +1,4 @@
-name: Test Project
+name: Pipeline
 on: 
   push
 
@@ -20,3 +20,25 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+  deploy:
+    needs: test # This job will only run if the test job completes successfully
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      # NODEJS IS PREINSTALLED ON UBUNTU-LATEST, SO NO NEED TO SETUP NODEJS
+      # - name: Set up Node.js
+      #   uses: actions/setup-node@v3.7.0
+      #   with:
+      #     node-version: 20
+
+      - name: Install dependencies
+        run: npm ci # installs explicitly listed dependencies in package-lock.json
+
+      - name: Build project
+        run: npm run build
+
+      - name: Deploy
+        run: echo "Deploying project..." 
